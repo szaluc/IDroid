@@ -1,0 +1,20 @@
+name: ipa
+on: [push, workflow_dispatch]
+jobs:
+  app:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen
+      - run: xcodebuild -project TinyDroid.xcodeproj -target TinyDroid -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build"
+      - run: mkdir Payload && cp -r build/Release-iphoneos/TinyDroid.app Payload/ && zip -r TinyDroid.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: TinyDroid-ipa, path: TinyDroid.ipa }
+  core-port-check:
+    runs-on: macos-latest
+    steps:
+      - run: git clone --depth 1 https://github.com/zhinea/tinydroid td
+      # Linux mmap flags in the heap -> Darwin MAP_PRIVATE|ANON|NORESERVE
+      - run: sed -i '' 's/0x4022/if cfg!(target_vendor = "apple") { 0x1042 } else { 0x4022 }/g' td/core/src/heap.rs
+      - run: rustup target add aarch64-apple-ios
+      - run: cd td && cargo build -p tinydroid-core --no-default-features --release --target aarch64-apple-ios
