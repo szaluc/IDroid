@@ -1,0 +1,16 @@
+name: TinyDroid
+options:
+  deploymentTarget: { iOS: "17.0" }
+targets:
+  TinyDroid:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: dev.personal.tinydroid
+    info:
+      path: App/Info.plist
+      properties:
+        UILaunchScreen: {}
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
